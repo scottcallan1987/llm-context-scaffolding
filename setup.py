@@ -22,7 +22,7 @@ def _log(msg):
 
 def _check_ollama():
     """Check Ollama is installed and running."""
-    _log("\n[1/5] Checking Ollama...")
+    _log("\n[1/4] Checking Ollama...")
     try:
         req = urllib.request.Request("http://localhost:11434/api/tags")
         with urllib.request.urlopen(req, timeout=5) as resp:
@@ -37,26 +37,34 @@ def _check_ollama():
         return False
 
 
-def _check_docker():
-    """Check Docker is available for Qdrant."""
-    _log("\n[2/5] Checking Docker...")
+def _check_docker_and_qdrant():
+    """Check Docker and start Qdrant. Optional -- benchmark works without it."""
+    _log("\n[2/4] Checking Docker + Qdrant (optional)...")
+
+    # Check if Qdrant is already running
+    try:
+        req = urllib.request.Request("http://localhost:6333/healthz")
+        with urllib.request.urlopen(req, timeout=2):
+            _log("  Qdrant already running.")
+            return True
+    except (urllib.error.URLError, ConnectionError):
+        pass
+
+    # Try Docker
     try:
         result = subprocess.run(
             ["docker", "--version"], capture_output=True, text=True, timeout=10
         )
-        if result.returncode == 0:
-            _log(f"  {result.stdout.strip()}")
-            return True
-    except FileNotFoundError:
-        pass
-    _log("  ERROR: Docker not found.")
-    _log("  Install: https://docs.docker.com/get-docker/")
-    return False
+        if result.returncode != 0:
+            raise FileNotFoundError
+        _log(f"  {result.stdout.strip()}")
+    except (FileNotFoundError, subprocess.SubprocessError):
+        _log("  Docker not available. Skipping Qdrant.")
+        _log("  (The core benchmark works without Qdrant.)")
+        _log("  (Qdrant is needed for context engine and cortex subsystems.)")
+        return False
 
-
-def _start_qdrant():
-    """Start Qdrant via docker-compose."""
-    _log("\n[3/5] Starting Qdrant...")
+    # Try to start Qdrant
     try:
         result = subprocess.run(
             ["docker", "compose", "up", "-d"],
@@ -64,7 +72,8 @@ def _start_qdrant():
             cwd=os.path.dirname(os.path.abspath(__file__)),
         )
         if result.returncode != 0:
-            _log(f"  ERROR: {result.stderr}")
+            _log(f"  Docker compose failed: {result.stderr.strip()[:200]}")
+            _log("  Skipping Qdrant. Core benchmark will still work.")
             return False
 
         # Wait for health check
@@ -77,16 +86,17 @@ def _start_qdrant():
             except (urllib.error.URLError, ConnectionError):
                 time.sleep(1)
 
-        _log("  ERROR: Qdrant did not become healthy in 30s.")
+        _log("  Qdrant did not become healthy. Skipping.")
         return False
     except Exception as e:
-        _log(f"  ERROR: {e}")
+        _log(f"  Could not start Qdrant: {e}")
+        _log("  Core benchmark will still work without it.")
         return False
 
 
 def _select_models():
     """Interactive model selection."""
-    _log("\n[4/5] Select models to benchmark:")
+    _log("\n[3/4] Select models to benchmark:")
 
     models = [
         ("qwen3.5:2b", "~2.7GB download, ~3GB VRAM"),
@@ -115,7 +125,7 @@ def _select_models():
 
 def _pull_models(selected):
     """Pull selected models via Ollama API."""
-    _log("\n[5/5] Pulling models...")
+    _log("\n[4/4] Pulling models...")
 
     # Check what's already available
     try:
@@ -171,17 +181,19 @@ def main():
 
     if not _check_ollama():
         sys.exit(1)
-    if not _check_docker():
-        sys.exit(1)
-    if not _start_qdrant():
-        sys.exit(1)
+
+    qdrant_available = _check_docker_and_qdrant()
 
     selected = _select_models()
     _pull_models(selected)
     _check_gpu()
 
     # Save config
-    config = {"models": selected, "ollama_host": "http://localhost:11434"}
+    config = {
+        "models": selected,
+        "ollama_host": "http://localhost:11434",
+        "qdrant_available": qdrant_available,
+    }
     config_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config.json")
     with open(config_path, "w") as f:
         json.dump(config, f, indent=2)
@@ -189,6 +201,7 @@ def main():
     _log(f"\n{'=' * 60}")
     _log("Setup complete!")
     _log(f"  Models: {', '.join(selected)}")
+    _log(f"  Qdrant: {'available' if qdrant_available else 'not available (benchmark still works)'}")
     _log(f"  Config: {config_path}")
     _log(f"\n  Run: python benchmark.py")
     _log(f"{'=' * 60}")
