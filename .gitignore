@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+config.json
+results/*.tsv
+results/*.md
+!results/example_results.tsv
+!results/example_comparison.md
+.remember/
