@@ -29,8 +29,8 @@ of structural context.
 ## Quick Start
 
 ```bash
-git clone https://github.com/yourusername/context-scaffolding.git
-cd context-scaffolding
+git clone https://github.com/scottcallan1987/llm-context-scaffolding.git
+cd llm-context-scaffolding
 pip install -r requirements.txt
 python setup.py      # Checks Ollama, starts Qdrant, selects models
 python benchmark.py  # Runs baseline + scaffolded benchmarks
@@ -79,6 +79,19 @@ python -m pytest tests/ -v
 - Docker (for Qdrant only)
 - NVIDIA GPU with 4GB+ VRAM
 
+## Security Considerations
+
+This project is designed for **local research use** and makes the following assumptions:
+
+- **All services are localhost-bound.** Ollama, Qdrant, and the MCP server are expected to run on `localhost` with no authentication. Do not expose these ports to untrusted networks without adding authentication and TLS.
+- **No secrets in code.** All configuration (hosts, model names) is loaded from `config.json`, which is gitignored. No API keys, tokens, or credentials are stored in source files.
+- **Subprocess usage is minimal and safe.** The three `subprocess.run()` calls (Docker health checks in `setup.py`, git log parsing in `src/cortex/git_distiller.py`) use list arguments with no shell expansion and no user-controlled input.
+- **No remote code execution vectors.** There are no `eval()`, `exec()`, `pickle.load()`, or unsafe YAML deserialization calls anywhere in the codebase.
+- **Fail-open consensus judge.** The local SLM judge in `src/consensus/local_judge.py` defaults to approval on error. This is intentional for research throughput but should be changed to fail-closed for any production use.
+- **No input sanitisation beyond whitelist checks.** Interactive prompts in `setup.py` validate against known model lists. If extending the project to accept arbitrary user input or network requests, add proper sanitisation at system boundaries.
+
+If deploying beyond a single-machine research setup, review `config.json` host values, add TLS to HTTP connections, and consider authentication for Qdrant and Ollama endpoints.
+
 ## Paper
 
 See [paper/paper.md](paper/paper.md) for the full research paper.
@@ -94,6 +107,6 @@ MIT
   title={Heterogeneous Ensemble Architecture with Context Hotswapping for Small-Model Coding Agents},
   author={Callan, Scott},
   year={2026},
-  howpublished={\url{https://github.com/yourusername/context-scaffolding}}
+  howpublished={\url{https://github.com/scottcallan1987/llm-context-scaffolding}}
 }
 ```

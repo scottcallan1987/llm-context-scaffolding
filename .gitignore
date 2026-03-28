@@ -12,3 +12,10 @@ results/*.md
 !results/example_results.tsv
 !results/example_comparison.md
 .remember/
+.benchmarks/
+autoresearch_results/
+*.log
+.env
+.env.*
+*.pem
+*.key
