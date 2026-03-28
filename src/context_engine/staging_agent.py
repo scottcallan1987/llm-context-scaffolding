@@ -86,7 +86,7 @@ class ContextStagingAgent:
         self.qdrant_host = qdrant_host.rstrip("/")
         self.staging_model = staging_model
         self.embedding_model = embedding_model
-        self.context_dir = self.workspace / ".freya" / "context"
+        self.context_dir = self.workspace / ".context-scaffolding" / "context"
         self._client: Optional[httpx.AsyncClient] = None
 
     async def _get_client(self) -> httpx.AsyncClient:
@@ -109,7 +109,7 @@ class ContextStagingAgent:
             return []
 
     async def _query_qdrant_patterns(
-        self, query_text: str, collection: str = "freya_episodes", limit: int = 3
+        self, query_text: str, collection: str = "scaffolding_episodes", limit: int = 3
     ) -> list[str]:
         """Query Qdrant for relevant past patterns.
 

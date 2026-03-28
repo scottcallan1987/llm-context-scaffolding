@@ -50,7 +50,7 @@ async def test_hook_prepare_creates_context_files(tmp_path):
     assert len(result.staged_files) == 2
 
     # Verify context files exist
-    context_dir = tmp_path / ".freya" / "context"
+    context_dir = tmp_path / ".context-scaffolding" / "context"
     assert context_dir.exists()
     files = list(context_dir.glob("step-*.md"))
     assert len(files) == 2
@@ -82,7 +82,7 @@ async def test_hook_cleanup(tmp_path):
         {"step_number": 2, "description": "Step two", "slug": "step-two"},
     ])
 
-    context_dir = tmp_path / ".freya" / "context"
+    context_dir = tmp_path / ".context-scaffolding" / "context"
     assert len(list(context_dir.glob("*.md"))) == 2
 
     count = await hook.cleanup()

@@ -71,7 +71,7 @@ def test_context_pack_to_markdown_file(tmp_path):
         constraints=[],
         test_baseline={},
     )
-    context_dir = tmp_path / ".freya" / "context"
+    context_dir = tmp_path / ".context-scaffolding" / "context"
     context_dir.mkdir(parents=True)
     pack.write_markdown(context_dir)
 

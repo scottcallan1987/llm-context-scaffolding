@@ -54,7 +54,7 @@ class ContextEngineHook:
             qdrant_host=qdrant_host,
             ollama_host=ollama_host,
         )
-        self._context_dir = self.workspace / ".freya" / "context"
+        self._context_dir = self.workspace / ".context-scaffolding" / "context"
         self._staged_files: list[Path] = []
         self._step_count = 0
 

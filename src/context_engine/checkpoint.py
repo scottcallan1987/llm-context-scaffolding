@@ -14,7 +14,7 @@ from typing import Optional
 
 import httpx
 
-CHECKPOINT_COLLECTION = "freya_checkpoints"
+CHECKPOINT_COLLECTION = "scaffolding_checkpoints"
 CHECKPOINT_VECTOR_SIZE = 768
 
 

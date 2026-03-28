@@ -109,7 +109,7 @@ async def test_staging_agent_stage_plan(tmp_workspace):
     assert len(result.context_files) == 2
 
     # Verify markdown files were created
-    context_dir = tmp_workspace / ".freya" / "context"
+    context_dir = tmp_workspace / ".context-scaffolding" / "context"
     assert context_dir.exists()
     md_files = list(context_dir.glob("step-*.md"))
     assert len(md_files) == 2
@@ -144,7 +144,7 @@ async def test_staging_agent_queries_qdrant(tmp_workspace):
     agent._query_qdrant_patterns.assert_called_once()
 
     # Check past pattern made it into the context file
-    context_dir = tmp_workspace / ".freya" / "context"
+    context_dir = tmp_workspace / ".context-scaffolding" / "context"
     md_file = list(context_dir.glob("step-*.md"))[0]
     content = md_file.read_text()
     assert "sliding window" in content
@@ -153,7 +153,7 @@ async def test_staging_agent_queries_qdrant(tmp_workspace):
 @pytest.mark.asyncio
 async def test_staging_agent_cleanup(tmp_workspace):
     """cleanup() removes all staged context files."""
-    context_dir = tmp_workspace / ".freya" / "context"
+    context_dir = tmp_workspace / ".context-scaffolding" / "context"
     context_dir.mkdir(parents=True, exist_ok=True)
     (context_dir / "step-1-test.md").write_text("test context")
     (context_dir / "step-2-test.md").write_text("test context")

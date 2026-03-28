@@ -12,7 +12,7 @@ from src.context_engine.checkpoint import (
 
 def test_checkpoint_collection_constants():
     """Collection name and vector size must match spec."""
-    assert CHECKPOINT_COLLECTION == "freya_checkpoints"
+    assert CHECKPOINT_COLLECTION == "scaffolding_checkpoints"
     assert CHECKPOINT_VECTOR_SIZE == 768
 
 

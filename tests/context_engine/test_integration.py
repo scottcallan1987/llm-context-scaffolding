@@ -80,7 +80,7 @@ async def test_full_context_engine_lifecycle(tmp_path):
     assert len(result.errors) == 0
 
     # Verify context files exist on disk
-    context_dir = tmp_path / ".freya" / "context"
+    context_dir = tmp_path / ".context-scaffolding" / "context"
     assert context_dir.exists()
     md_files = list(context_dir.glob("step-*.md"))
     assert len(md_files) == 2

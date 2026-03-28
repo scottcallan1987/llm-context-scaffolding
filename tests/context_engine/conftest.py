@@ -12,8 +12,8 @@ def mock_qdrant_client():
 
 @pytest.fixture
 def tmp_context_dir(tmp_path):
-    """Temporary directory for .freya/context/ files."""
-    context_dir = tmp_path / ".freya" / "context"
+    """Temporary directory for .context-scaffolding/context/ files."""
+    context_dir = tmp_path / ".context-scaffolding" / "context"
     context_dir.mkdir(parents=True)
     return context_dir
 
